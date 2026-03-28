@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart | NexaCart{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-4 animate-slide-up">
+    <div class="bg-dark text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+        <i class="fa-solid fa-bag-shopping fs-5"></i>
+    </div>
+    <h1 class="fw-bold mb-0">Your Bag</h1>
+</div>
+
+{% if cart_items %}
+<div class="row g-4 animate-slide-up delay-100">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-soft rounded-4 overflow-hidden mb-4">
+            <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0">{{ cart_items|length }} Items</h5>
+                <a href="{{ url_for('index') }}" class="text-primary text-decoration-none fw-bold small hover-primary"><i class="fa-solid fa-arrow-left me-1"></i> Continue Shopping</a>
+            </div>
+            <div class="card-body p-0">
+                {% for item in cart_items %}
+                <div class="d-flex align-items-center p-4 border-bottom position-relative">
+                    <img src="{{ item.product.image_url }}" class="rounded-3 object-fit-cover shadow-sm bg-light" style="width: 100px; height: 100px;" alt="{{ item.product.name }}">
+                    
+                    <div class="ms-4 flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <h5 class="fw-bold mb-0"><a href="{{ url_for('product', id=item.product.id) }}" class="text-dark text-decoration-none hover-primary">{{ item.product.name }}</a></h5>
+                            <span class="fs-5 fw-bold text-primary">₹{{ "%.2f"|format(item.product.price) }}</span>
+                        </div>
+                        <p class="text-muted small mb-2">{{ item.product.category }}</p>
+                        
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <div class="d-flex align-items-center bg-light rounded-pill px-3 py-1 border">
+                                <span class="text-muted small fw-bold me-2">QTY</span>
+                                <span class="fw-bold">{{ item.quantity }}</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="fw-bold text-dark">Subtotal: ₹{{ "%.2f"|format(item.product.price * item.quantity) }}</span>
+                                <form action="{{ url_for('remove_from_cart', cart_id=item.id) }}" method="POST" class="m-0">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle" style="width: 32px; height: 32px; padding: 0;" data-bs-toggle="tooltip" title="Remove Item">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-soft rounded-4 position-sticky" style="top: 100px;">
+            <div class="card-body p-4">
+                <h4 class="fw-bold mb-4">Order Summary</h4>
+                
+                <div class="d-flex justify-content-between mb-3 text-muted">
+                    <span>Subtotal</span>
+                    <span>₹{{ "%.2f"|format(total) }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3 text-muted">
+                    <span>Estimated Shipping</span>
+                    <span>Free</span>
+                </div>
+                <div class="d-flex justify-content-between mb-4 text-muted">
+                    <span>Estimated Tax</span>
+                    <span>Calculated at checkout</span>
+                </div>
+                
+                <hr class="mb-4 opacity-25">
+                
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <span class="fw-bold fs-5">Total</span>
+                    <span class="fw-bold fs-3 text-primary">₹{{ "%.2f"|format(total) }}</span>
+                </div>
+                
+                <form action="{{ url_for('checkout') }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <button type="submit" class="btn btn-primary-modern w-100 py-3 rounded-pill fw-bold text-uppercase d-flex justify-content-between align-items-center px-4">
+                        <span>Secure Checkout</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+                
+                <div class="d-flex justify-content-center gap-2 mt-4 text-muted opacity-50">
+                    <i class="fa-brands fa-cc-visa fs-3"></i>
+                    <i class="fa-brands fa-cc-mastercard fs-3"></i>
+                    <i class="fa-brands fa-cc-apple-pay fs-3"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="text-center py-5">
+    <div class="bg-light rounded-circle d-inline-flex justify-content-center align-items-center mb-4" style="width: 120px; height: 120px;">
+        <i class="fa-solid fa-bag-shopping fa-3x text-muted opacity-25"></i>
+    </div>
+    <h3 class="fw-bold mb-3">Your bag is empty</h3>
+    <p class="text-muted mb-4">Looks like you haven't added anything yet. <br> Discover our newest drops now.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary-modern rounded-pill px-5 py-3 fw-bold">Shop Now</a>
+</div>
+{% endif %}
+{% endblock %}

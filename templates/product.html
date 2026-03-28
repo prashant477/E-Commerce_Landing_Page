@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} | NexaCart{% endblock %}
+
+{% block content %}
+<div class="row mb-5 animate-slide-up bg-white rounded-5 shadow-soft overflow-hidden">
+    <div class="col-lg-6 p-0">
+        <div class="position-relative h-100" style="min-height: 500px;">
+            <img src="{{ product.image_url }}" class="position-absolute w-100 h-100 object-fit-cover" alt="{{ product.name }}">
+        </div>
+    </div>
+    <div class="col-lg-6 p-5">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}" class="text-decoration-none text-muted">Home</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('index', category=product.category) }}" class="text-decoration-none text-muted">{{ product.category }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+            </ol>
+        </nav>
+        
+        <h1 class="display-5 fw-bold mb-2">{{ product.name }}</h1>
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="text-warning fs-5">
+                {% if avg_rating %}
+                    {% for i in range(avg_rating|int) %}<i class="fa-solid fa-star"></i>{% endfor %}
+                    {% if avg_rating % 1 > 0.4 %}<i class="fa-solid fa-star-half-stroke"></i>{% endif %}
+                    <span class="text-dark fs-6 ms-2 fw-bold">{{ avg_rating }}</span>
+                {% else %}
+                    <i class="fa-regular fa-star text-muted"></i>
+                    <span class="text-muted fs-6 ms-2">No reviews yet</span>
+                {% endif %}
+            </div>
+            <span class="text-muted">|</span>
+            <span class="text-success fw-bold"><i class="fa-solid fa-check-circle me-1"></i> In Stock ({{ product.stock }})</span>
+        </div>
+        
+        <h2 class="text-primary fw-bold display-6 mb-4">₹{{ "%.2f"|format(product.price) }}</h2>
+        
+        <div class="mb-5">
+            <h5 class="fw-bold mb-3">Product Description</h5>
+            <p class="text-muted lh-lg fs-6">{{ product.description }}</p>
+        </div>
+
+        <div class="d-flex gap-3 align-items-center border-top pt-4">
+            {% if current_user.is_authenticated %}
+            <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST" class="m-0 flex-grow-1">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <button type="submit" class="btn btn-primary-modern rounded-pill w-100 py-3 fw-bold text-uppercase fs-6">
+                    <i class="fa-solid fa-cart-plus me-2"></i> Add to Cart
+                </button>
+            </form>
+            <form action="{{ url_for('toggle_wishlist', product_id=product.id) }}" method="POST" class="m-0">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <button type="submit" class="btn btn-outline-danger rounded-circle" style="width: 56px; height: 56px;" data-bs-toggle="tooltip" title="Toggle Wishlist">
+                    <i class="fa-heart fs-4 {% if current_user.wishlist_items | selectattr('product_id', 'equalto', product.id) | list %}fa-solid{% else %}fa-regular{% endif %}"></i>
+                </button>
+            </form>
+            {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-primary-modern rounded-pill flex-grow-1 py-3 fw-bold text-uppercase fs-6">
+                <i class="fa-solid fa-lock me-2"></i> Sign in to Buy
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row g-5 animate-slide-up delay-200">
+    <div class="col-lg-8">
+        <h3 class="fw-bold mb-4">Customer Reviews</h3>
+        
+        <div class="d-flex flex-column gap-4">
+            {% if reviews %}
+                {% for review in reviews %}
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="https://ui-avatars.com/api/?name={{ review.user.username if review.user else 'A' }}&background=random" class="rounded-circle" width="48" height="48">
+                            <div>
+                                <h6 class="mb-0 fw-bold">{{ review.user.username if review.user else 'Anonymous User' }}</h6>
+                                <small class="text-muted">{{ review.created_at.strftime('%B %d, %Y') }}</small>
+                            </div>
+                        </div>
+                        <div class="text-warning">
+                            {% for i in range(review.rating) %}<i class="fa-solid fa-star"></i>{% endfor %}
+                            {% for i in range(5 - review.rating) %}<i class="fa-regular fa-star text-muted opacity-25"></i>{% endfor %}
+                        </div>
+                    </div>
+                    <p class="text-muted mb-0 lh-lg">{{ review.comment }}</p>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center py-5 bg-white rounded-5 shadow-sm border border-light">
+                    <i class="fa-regular fa-comment-dots fa-3x text-muted mb-3 opacity-25"></i>
+                    <h5 class="fw-bold">No reviews yet</h5>
+                    <p class="text-muted">Be the first to share your thoughts about this product.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="position-sticky" style="top: 100px;">
+            <div class="card border-0 shadow-soft rounded-5 p-4 bg-primary text-white">
+                <h4 class="fw-bold mb-4"><i class="fa-solid fa-pen-nib me-2"></i>Write a Review</h4>
+                
+                {% if current_user.is_authenticated %}
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-4">
+                        <label class="form-label fw-bold opacity-75">Rating</label>
+                        {{ form.rating(class='form-select form-select-lg border-0 bg-white bg-opacity-10 text-white rounded-3 shadow-none', style="appearance: none;") }}
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-bold opacity-75">Your Experience</label>
+                        {{ form.comment(class='form-control border-0 bg-white bg-opacity-10 text-white rounded-3 shadow-none', rows=4, placeholder="What did you like or dislike?") }}
+                    </div>
+                    {{ form.submit(class='btn btn-light w-100 py-3 rounded-pill fw-bold text-primary text-uppercase hover-shadow') }}
+                </form>
+                {% else %}
+                <div class="text-center py-4 bg-white bg-opacity-10 rounded-4">
+                    <i class="fa-solid fa-user-lock fa-2x mb-3 opacity-50"></i>
+                    <h5 class="fw-bold">Member Only</h5>
+                    <p class="small opacity-75 mb-4">Please log in to share your review.</p>
+                    <a href="{{ url_for('login') }}" class="btn btn-light rounded-pill px-4 fw-bold text-primary">Sign In</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

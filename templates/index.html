@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}NexaCart | Discover the Future{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="row mb-5 animate-slide-up">
+    <div class="col-12">
+        <div id="heroCarousel" class="carousel slide carousel-fade hero-carousel" data-bs-ride="carousel" data-bs-interval="5000">
+            <div class="carousel-indicators">
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-current="true"></button>
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
+            </div>
+            <div class="carousel-inner">
+                <div class="carousel-item active">
+                    <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1400&q=80" class="d-block w-100" alt="Tech Innovations">
+                    <div class="carousel-caption d-none d-md-block text-start">
+                        <span class="badge bg-primary px-3 py-2 mb-3 rounded-pill">New Drop</span>
+                        <h2>Quantum Sneakers</h2>
+                        <p class="fs-5 text-light opacity-75">Step into the future with adaptive gravity tech.</p>
+                        <a href="#products" class="btn btn-primary-modern mt-3">Shop Now</a>
+                    </div>
+                </div>
+                <div class="carousel-item">
+                    <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1400&q=80" class="d-block w-100" alt="Audio">
+                    <div class="carousel-caption d-none d-md-block text-start">
+                        <span class="badge bg-secondary px-3 py-2 mb-3 rounded-pill">Trending</span>
+                        <h2>Neural Headphones</h2>
+                        <p class="fs-5 text-light opacity-75">Direct-to-cortex lossless audio experience.</p>
+                        <a href="#products" class="btn btn-primary-modern mt-3">Explore Audio</a>
+                    </div>
+                </div>
+                <div class="carousel-item">
+                    <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1400&q=80" class="d-block w-100" alt="Accessories">
+                    <div class="carousel-caption d-none d-md-block text-start">
+                        <h2>Minimalist Chrono</h2>
+                        <p class="fs-5 text-light opacity-75">Timekeeping redefined for the modern era.</p>
+                        <a href="#products" class="btn btn-primary-modern mt-3">View Collection</a>
+                    </div>
+                </div>
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Previous</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Next</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Filters and Sorting -->
+<div class="row mb-5 align-items-center animate-slide-up delay-100">
+    <div class="col-lg-8 mb-3 mb-lg-0">
+        <h2 class="mb-0 fw-bold" id="products">Curated Collection</h2>
+        <p class="text-muted mb-0">Discover our handpicked selection of premium items.</p>
+    </div>
+    <div class="col-lg-4">
+        <form method="GET" action="{{ url_for('index') }}#products" class="d-flex gap-2 bg-white p-2 rounded-4 shadow-soft">
+            <select name="category" class="form-select-modern border-0 bg-transparent flex-grow-1">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {% if category_filter == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary-modern rounded-pill px-4">Filter</button>
+        </form>
+    </div>
+</div>
+
+<!-- Product Grid -->
+<div class="row g-4 mb-5">
+    {% for product in products %}
+    <div class="col-xl-3 col-lg-4 col-md-6 animate-slide-up" style="animation-delay: {{ loop.index0 * 0.1 }}s;">
+        <div class="card card-product">
+            <div class="product-img-wrapper">
+                <img src="{{ product.image_url }}" class="card-img-top" alt="{{ product.name }}" loading="lazy">
+                <button class="quick-view-btn py-2" data-id="{{ product.id }}" data-name="{{ product.name }}" data-description="{{ product.description }}" data-price="{{ "%.2f"|format(product.price) }}" data-image="{{ product.image_url }}">
+                    <i class="fa-solid fa-eye me-2"></i> Quick View
+                </button>
+            </div>
+            <div class="card-body-product d-flex flex-column h-100">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="product-title mb-0 text-truncate pe-2" title="{{ product.name }}">{{ product.name }}</h5>
+                    <span class="badge bg-light text-dark border">{{ product.category }}</span>
+                </div>
+                <p class="text-muted small mb-3 flex-grow-1">{{ product.description[:70] }}...</p>
+                <div class="d-flex justify-content-between align-items-center mt-auto">
+                    <div class="product-price">₹{{ "%.2f"|format(product.price) }}</div>
+                    <div class="d-flex gap-2">
+                        {% if current_user.is_authenticated %}
+                        <form action="{{ url_for('toggle_wishlist', product_id=product.id) }}" method="POST" class="m-0">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                            <button type="submit" class="btn btn-light rounded-circle text-danger shadow-sm border-0" style="width: 40px; height: 40px;" data-bs-toggle="tooltip" title="Wishlist">
+                                <i class="fa-heart {% if current_user.wishlist_items | selectattr('product_id', 'equalto', product.id) | list %}fa-solid{% else %}fa-regular{% endif %}"></i>
+                            </button>
+                        </form>
+                        {% else %}
+                        <a href="{{ url_for('login') }}" class="btn btn-light rounded-circle text-danger shadow-sm" style="width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;">
+                            <i class="fa-regular fa-heart"></i>
+                        </a>
+                        {% endif %}
+                        
+                        <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST" class="m-0">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                            <button type="submit" class="btn btn-dark rounded-circle shadow-sm border-0" style="width: 40px; height: 40px;" data-bs-toggle="tooltip" title="Add to Cart">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12 text-center py-5 animate-slide-up">
+        <i class="fa-solid fa-box-open fa-4x text-muted mb-4 opacity-50"></i>
+        <h3 class="fw-bold">No products found</h3>
+        <p class="text-muted">Try adjusting your filters or check back later for new drops.</p>
+        <a href="{{ url_for('index') }}" class="btn btn-outline-dark rounded-pill px-4 mt-3">Clear Filters</a>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Quick View Modal -->
+<div class="modal fade" id="quickViewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <button type="button" class="btn-close position-absolute top-0 end-0 m-4 z-3" data-bs-dismiss="modal" aria-label="Close" style="background-color: white; opacity: 1; border-radius: 50%; padding: 0.8rem; box-shadow: 0 4px 10px rgba(0,0,0,0.1);"></button>
+            <div class="modal-body p-0">
+                <div class="row g-0">
+                    <div class="col-lg-6">
+                        <img id="qv-img" src="" class="img-fluid w-100 h-100 object-fit-cover" style="min-height: 400px; max-height: 600px;" alt="...">
+                    </div>
+                    <div class="col-lg-6 p-5 d-flex flex-column justify-content-center bg-white">
+                        <span class="badge bg-primary px-2 py-1 mb-3 rounded text-uppercase" style="width: fit-content;">Quick Look</span>
+                        <h2 class="fw-bold mb-3" id="qv-name"></h2>
+                        <h3 class="text-primary fw-bold mb-4" id="qv-price"></h3>
+                        <p class="text-muted mb-5 lh-lg" id="qv-desc"></p>
+                        
+                        <div class="d-flex gap-3 mt-auto">
+                            <a id="qv-details-btn" href="#" class="btn btn-outline-dark rounded-pill px-5 py-3 fw-bold flex-grow-1 text-uppercase text-center">Full Details</a>
+                            <form id="qv-cart-form" action="" method="POST" class="m-0 flex-grow-1">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                <button type="submit" class="btn btn-primary-modern rounded-pill px-5 py-3 fw-bold w-100 text-uppercase shadow-none">Add to Cart</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

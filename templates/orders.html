@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Your Orders | NexaCart{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-5 animate-slide-up">
+    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+        <i class="fa-solid fa-box fs-5"></i>
+    </div>
+    <h1 class="fw-bold mb-0">Order History</h1>
+</div>
+
+{% if orders %}
+<div class="row g-4 mb-5 animate-slide-up delay-100">
+    {% for order in orders %}
+    <div class="col-12">
+        <div class="card border-0 shadow-soft rounded-4 overflow-hidden mb-3">
+            <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div class="d-flex gap-4">
+                    <div>
+                        <p class="text-muted small mb-0 fw-bold text-uppercase">Order Placed</p>
+                        <p class="mb-0 fw-bold">{{ order.created_at.strftime('%B %d, %Y') }}</p>
+                    </div>
+                    <div>
+                        <p class="text-muted small mb-0 fw-bold text-uppercase">Total</p>
+                        <p class="mb-0 fw-bold text-primary">₹{{ "%.2f"|format(order.total_amount) }}</p>
+                    </div>
+                    <div>
+                        <p class="text-muted small mb-0 fw-bold text-uppercase">Status</p>
+                        <span class="badge {% if order.status == 'pending' %}bg-warning text-dark{% else %}bg-success{% endif %} rounded-pill px-3">{{ order.status|title }}</span>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-muted small mb-0 fw-bold text-uppercase">Order #</p>
+                    <p class="mb-0 fw-bold">NEXA-{{ "%06d"|format(order.id) }}</p>
+                </div>
+            </div>
+            
+            <div class="card-body p-0">
+                {% for item in order.items %}
+                <div class="d-flex align-items-center p-4 {% if not loop.last %}border-bottom{% endif %}">
+                    <img src="{{ item.product.image_url if item.product else 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=100' }}" class="rounded-3 object-fit-cover shadow-sm bg-light" style="width: 80px; height: 80px;" alt="{{ item.product.name if item.product else 'Unknown Product' }}">
+                    
+                    <div class="ms-4 flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <h6 class="fw-bold mb-0">
+                                {% if item.product %}
+                                <a href="{{ url_for('product', id=item.product.id) }}" class="text-dark text-decoration-none hover-primary">{{ item.product.name }}</a>
+                                {% else %}
+                                Unknown Product
+                                {% endif %}
+                            </h6>
+                            <span class="fw-bold text-dark">₹{{ "%.2f"|format(item.price) }}</span>
+                        </div>
+                        <p class="text-muted small mb-0">Qty: {{ item.quantity }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="card-footer bg-light border-0 py-3 px-4 d-flex justify-content-end gap-3">
+                <form action="{{ url_for('remove_order', order_id=order.id) }}" method="POST" class="m-0" onsubmit="return confirm('Are you sure you want to cancel this order? This action cannot be undone.');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <button type="submit" class="btn btn-outline-danger rounded-pill px-4 fw-bold">Cancel Order</button>
+                </form>
+                <a href="#" class="btn btn-primary-modern rounded-pill px-4 fw-bold">View Invoice</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <div class="bg-light rounded-circle d-inline-flex justify-content-center align-items-center mb-4" style="width: 120px; height: 120px;">
+        <i class="fa-solid fa-box-open fa-3x text-muted opacity-25"></i>
+    </div>
+    <h3 class="fw-bold mb-3">No orders yet</h3>
+    <p class="text-muted mb-4">When you place an order, its status will appear here.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary-modern rounded-pill px-5 py-3 fw-bold">Start Shopping</a>
+</div>
+{% endif %}
+{% endblock %}

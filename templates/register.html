@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account | NexaCart{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center min-vh-75 animate-slide-up">
+    <div class="col-md-6 col-lg-5">
+        <div class="card border-0 shadow-soft rounded-5 overflow-hidden">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                        <i class="fa-solid fa-user-plus fs-3"></i>
+                    </div>
+                    <h2 class="fw-bold">Join NexaCart</h2>
+                    <p class="text-muted small">Create an account to explore the future of e-commerce</p>
+                </div>
+                
+                <form method="POST" action="{{ url_for('register') }}">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="form-floating mb-3">
+                        {{ form.username(class="form-control form-control-modern rounded-4", placeholder="Username") }}
+                        {{ form.username.label }}
+                        {% for error in form.username.errors %}
+                            <span class="text-danger small ms-2">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="form-floating mb-3">
+                        {{ form.email(class="form-control form-control-modern rounded-4", placeholder="Email") }}
+                        {{ form.email.label }}
+                        {% for error in form.email.errors %}
+                            <span class="text-danger small ms-2">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="form-floating mb-3">
+                        {{ form.password(class="form-control form-control-modern rounded-4", placeholder="Password") }}
+                        {{ form.password.label }}
+                        {% for error in form.password.errors %}
+                            <span class="text-danger small ms-2">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="form-floating mb-4">
+                        {{ form.password2(class="form-control form-control-modern rounded-4", placeholder="Confirm Password") }}
+                        {{ form.password2.label }}
+                        {% for error in form.password2.errors %}
+                            <span class="text-danger small ms-2">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    
+                    {{ form.submit(class="btn btn-primary-modern w-100 py-3 rounded-pill fw-bold text-uppercase") }}
+                </form>
+                
+                <div class="text-center mt-4">
+                    <p class="text-muted small mb-0">Already a member? <a href="{{ url_for('login') }}" class="text-primary fw-bold text-decoration-none hover-primary">Sign in</a></p>
+                </div>
+            </div>
+            <div class="bg-primary" style="height: 4px; width: 100%;"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

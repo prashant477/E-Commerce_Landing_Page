@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In | NexaCart{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center min-vh-75 animate-slide-up">
+    <div class="col-md-5 col-lg-4">
+        <div class="card border-0 shadow-soft rounded-5 overflow-hidden">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                        <i class="fa-solid fa-user-astronaut fs-3"></i>
+                    </div>
+                    <h2 class="fw-bold">Welcome Back</h2>
+                    <p class="text-muted small">Enter your credentials to access your NexaCart account</p>
+                </div>
+                
+                <form method="POST" action="{{ url_for('login') }}">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="form-floating mb-3">
+                        {{ form.username(class="form-control form-control-modern rounded-4", placeholder="Username") }}
+                        {{ form.username.label }}
+                    </div>
+                    
+                    <div class="form-floating mb-4">
+                        {{ form.password(class="form-control form-control-modern rounded-4", placeholder="Password") }}
+                        {{ form.password.label }}
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="form-check">
+                            {{ form.remember_me(class="form-check-input") }}
+                            {{ form.remember_me.label(class="form-check-label text-muted small") }}
+                        </div>
+                        <a href="#" class="text-primary text-decoration-none small fw-bold hover-primary">Forgot Password?</a>
+                    </div>
+                    
+                    {{ form.submit(class="btn btn-primary-modern w-100 py-3 rounded-pill fw-bold text-uppercase") }}
+                </form>
+                
+                <div class="text-center mt-4">
+                    <p class="text-muted small mb-0">Don't have an account? <a href="{{ url_for('register') }}" class="text-primary fw-bold text-decoration-none hover-primary">Create one</a></p>
+                </div>
+            </div>
+            <!-- Decorative Line -->
+            <div class="bg-primary" style="height: 4px; width: 100%;"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
